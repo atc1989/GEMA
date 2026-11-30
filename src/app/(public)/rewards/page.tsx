@@ -105,13 +105,13 @@ export default function RewardsPage() {
           <div>
             <p className="text-sm font-black tracking-tight">Become a member</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Unlock pay-in commissions, the No-Zero calendar, team tracking, and more.
+              Unlock the No-Zero calendar, team tracking, and more.
             </p>
           </div>
         </div>
         <p className="mt-4 text-xs leading-5 text-muted-foreground">
           Ask your sponsor to enroll you. Membership connects you to the full GEMA platform —
-          track your team, earn on every conversion, and build your business.
+          track your team, sponsor prospects, and build your business.
         </p>
       </Card>
 

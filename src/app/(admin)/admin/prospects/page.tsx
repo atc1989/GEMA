@@ -64,7 +64,7 @@ export default async function AdminProspectsPage({
       <div>
         <h2 className="text-lg font-black tracking-tight">Prospects</h2>
         <p className="mt-1 text-sm font-semibold text-muted-foreground">
-          Convert a prospect into a member to activate their upline commissions.
+          Convert a prospect into a member to place them under their sponsor in the downline.
         </p>
       </div>
 

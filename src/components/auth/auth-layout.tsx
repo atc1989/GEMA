@@ -38,10 +38,10 @@ export function AuthLayout({ title, subtitle, footer, children }: AuthLayoutProp
           <h2 className="font-heading text-[28px] font-extrabold leading-tight tracking-tight">
             Grow your network,
             <br />
-            track your earnings.
+            fill your events.
           </h2>
           <p className="mt-4 text-sm font-medium leading-6 text-blue-100">
-            Manage events, invite prospects, and earn multi-level commissions — all in one place.
+            Manage events, invite prospects, and track every check-in — all in one place.
           </p>
         </div>
 
@@ -49,7 +49,7 @@ export function AuthLayout({ title, subtitle, footer, children }: AuthLayoutProp
         <ul className="grid gap-3">
           {[
             "QR attendance check-in",
-            "Multi-level commission tracking",
+            "No-Zero streaks and e-points",
             "Referral links & invite management",
           ].map((f) => (
             <li key={f} className="flex items-center gap-2.5 text-sm font-semibold text-blue-100">

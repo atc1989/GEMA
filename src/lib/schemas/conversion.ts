@@ -16,9 +16,3 @@ export const convertProspectSchema = z.object({
 });
 
 export type ConvertProspectInput = z.input<typeof convertProspectSchema>;
-
-export const commissionActionSchema = z.object({
-  commissionId: z.string().uuid(),
-});
-
-export type CommissionActionInput = z.infer<typeof commissionActionSchema>;

@@ -2,7 +2,6 @@ import Link from "next/link";
 import {
   CalendarDays,
   CheckCircle2,
-  Coins,
   Flame,
   Gift,
   MapPin,
@@ -98,7 +97,6 @@ export default async function MemberDashboardPage({
     prospectsCount,
     hostedEvents,
     recentProspects,
-    myCommissions,
     memberNoZeroData,
     todayProspects,
     registrations,
@@ -129,11 +127,6 @@ export default async function MemberDashboardPage({
       .limit(100)
       .returns<ProspectRow[]>(),
     supabase
-      .from("commissions")
-      .select("amount, status")
-      .eq("earner_member_id", member.id)
-      .returns<{ amount: string; status: string }[]>(),
-    supabase
       .from("members")
       .select("no_zero_current_streak, no_zero_best_streak, joined_at, metadata")
       .eq("id", member.id)
@@ -162,10 +155,6 @@ export default async function MemberDashboardPage({
     ),
     getMusterData(supabase, member.id),
   ]);
-
-  const pendingEarnings = (myCommissions.data ?? [])
-    .filter((c) => c.status === "pending")
-    .reduce((acc, c) => acc + Number(c.amount), 0);
 
   const noZero = await updateNoZeroStreak(
     supabase,
@@ -235,10 +224,6 @@ export default async function MemberDashboardPage({
           <Users aria-hidden="true" />
           My prospects
         </Link>
-        <Link href="/member/earnings" className={cn(buttonVariants({ variant: "outline" }))}>
-          <Coins aria-hidden="true" />
-          Earnings
-        </Link>
       </div>
 
       <Card className="p-0">
@@ -271,7 +256,7 @@ export default async function MemberDashboardPage({
         )}
       </Card>
 
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <DashboardCard
           icon={Gift}
           label="Referral links"
@@ -294,16 +279,6 @@ export default async function MemberDashboardPage({
           icon={CalendarDays}
           label="My events"
           value={String(hostedEvents.count ?? 0)}
-        />
-        <DashboardCard
-          icon={Coins}
-          label="Pending earnings"
-          value={`PHP ${pendingEarnings.toLocaleString("en-PH", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })}`}
-          tone="gold"
-          className="col-span-2 lg:col-span-1"
         />
       </section>
     </div>

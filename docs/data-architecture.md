@@ -403,12 +403,8 @@ Prospect and referral actions:
 - `convertProspectToMember(prospectId, profileId, sponsorMemberId)`
 - `listSponsoredProspects(filters)`
 
-MLM and commission actions:
+MLM actions:
 - `rebuildGenealogyForMember(memberId)`
-- `calculateCommissionsForConversion(memberId, sourceRegistrationId)`
-- `approveCommission(commissionId)`
-- `markCommissionPaid(commissionId, payoutReference)`
-- `reverseCommission(commissionId, reason)`
 - `evaluateRankProgress(memberId)`
 
 Notification actions:

@@ -112,7 +112,7 @@ export default async function PassesPage({
         ) : null}
         {/* An existing Guild member doesn't need this lookup at all — signing in
             provisions their member account (provisionOneGrindersLogin), which
-            has their passes, referrals, and earnings in one place. */}
+            has their passes and referrals in one place. */}
         <p className="mt-4 border-t border-border/60 pt-3 text-xs font-semibold text-muted-foreground">
           Already a One Grinders Guild member?{" "}
           <Link href="/login" className="font-bold text-brand hover:underline">
