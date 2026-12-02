@@ -93,7 +93,7 @@ export function TopBar({
       <header className="topbar">
         <div className="topbar-inner">
           <a className="topbar-brand" href="#top">
-            <img src="/wordmark.png" alt="Gutguard" width={120} height={21} />
+            <img src="/wordmark.webp" alt="Gutguard" width={120} height={21} />
             <em>Ginhawa</em>
           </a>
           <nav className="topbar-links" aria-label="Primary">
@@ -140,7 +140,7 @@ export function TopBar({
           >
             <div className="sheet-nav-head">
               <a className="topbar-brand" href="#top" onClick={close}>
-                <img src="/wordmark.png" alt="Gutguard" width={120} height={21} />
+                <img src="/wordmark.webp" alt="Gutguard" width={120} height={21} />
                 <em id="sheet-nav-title">Ginhawa</em>
               </a>
               <button type="button" className="gg-icon-btn gg-icon-btn--ghost" aria-label="Close" onClick={close}>

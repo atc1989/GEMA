@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { getCurrentProfile } from "@/lib/auth/require-admin";
 import { getCurrentMember } from "@/lib/auth/require-member";
-import { buildEventReportRows, toCsv, toPrintHtml, type ReportEvent, type ReportRow } from "@/lib/report";
+import { buildEventsReportRows, toCsv, toPrintHtml, type ReportEvent } from "@/lib/report";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /**
@@ -35,10 +35,7 @@ export async function GET(request: Request) {
   // field is on the admin view alone, so a host's export must not carry it.
   const options = { notes: profile.isAdmin };
 
-  const rowsPerEvent = await Promise.all(
-    (events ?? []).map((event) => buildEventReportRows(supabase, event, options)),
-  );
-  const rows: ReportRow[] = rowsPerEvent.flat();
+  const rows = await buildEventsReportRows(supabase, events ?? [], options);
 
   if (format === "pdf") {
     return new NextResponse(toPrintHtml("Events report", rows, options), {

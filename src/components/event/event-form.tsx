@@ -2,13 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Camera, Check, Loader2, UserRound } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { createEvent, updateEvent } from "@/lib/actions/events";
 import type { FieldErrors } from "@/lib/actions/types";
-import { BannerStudio } from "@/components/event/banner-studio";
 import { MedicalLandingFields } from "@/components/event/medical-landing-fields";
 import { ADMIN_POSTER_FALLBACKS, livePosterData } from "@/components/event/live-poster-data";
 import { PhotoAdjuster } from "@/components/event/posters/photo-adjuster";
@@ -63,6 +63,26 @@ type EventFormProps =
       defaultValues: Partial<EventFormInput>;
       landingPreviewHref?: string | null;
     };
+
+const BannerStudio = dynamic(
+  // The poster templates and the wordmark path data are the largest part of
+  // this route's JS, and the banner panel sits beside the form rather than in
+  // it. Loading it after the form paints keeps the form interactive sooner.
+  () => import("@/components/event/banner-studio").then((m) => m.BannerStudio),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="grid w-full min-w-0 gap-4"
+        aria-label="Loading banner options"
+        aria-busy="true"
+      >
+        <div className="h-[200px] w-full animate-pulse rounded-2xl bg-secondary/60" />
+        <div className="h-16 w-full animate-pulse rounded-2xl bg-secondary/40" />
+      </div>
+    ),
+  },
+);
 
 export function EventForm({ mode, eventId, defaultValues, landingPreviewHref }: EventFormProps) {
   const router = useRouter();

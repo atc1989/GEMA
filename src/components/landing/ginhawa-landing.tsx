@@ -113,10 +113,12 @@ export function GinhawaLanding({
   const showWhere = showVenue || showWhen;
   const mapImg = (
     <img
-      src="/venue-map.png"
+      src="/venue-map.webp"
       alt={landing.venueName ? `Map of ${landing.venueName}` : "Map of the venue"}
       width={640}
       height={420}
+      loading="lazy"
+      decoding="async"
     />
   );
   const mapVisual = landing.mapEmbedSrc ? (
@@ -192,7 +194,7 @@ export function GinhawaLanding({
       <TopBar bookUrl={landing.bookUrl} soldOut={ctaClosed} ctaLabel={ctaLabel} />
 
       <header className="hero" id="event" ref={heroRef}>
-        <img src="/watermark.png" alt="" aria-hidden="true" className="hero-g" />
+        <img src="/watermark.webp" alt="" aria-hidden="true" className="hero-g" />
         <div className="hero-in hero-grid">
           <div>
             <TitleLines title={landing.title} />
@@ -305,11 +307,11 @@ export function GinhawaLanding({
             <div className="lc-stage">
               {holder ? (
                 <div className="lc">
-                  <img src="/watermark.png" alt="" aria-hidden="true" className="lc-mark" />
+                  <img src="/watermark.webp" alt="" aria-hidden="true" className="lc-mark" />
                   <div className="lc-body">
                     <span className="lc-chev" aria-hidden="true">▲</span>
                     <div className="lc-brand">
-                      <img src="/wordmark.png" alt="Gutguard" />
+                      <img src="/wordmark.webp" alt="Gutguard" />
                       <div className="lc-lifestyle">Lifestyle</div>
                     </div>
                     <div className="lc-name">{holder.name}</div>
@@ -335,11 +337,11 @@ export function GinhawaLanding({
                 </div>
               ) : (
                 <button className="lc" type="button" data-book-cta aria-label="Claim your Ginhawa Pass">
-                  <img src="/watermark.png" alt="" aria-hidden="true" className="lc-mark" />
+                  <img src="/watermark.webp" alt="" aria-hidden="true" className="lc-mark" />
                   <div className="lc-body">
                     <span className="lc-chev" aria-hidden="true">▲</span>
                     <div className="lc-brand">
-                      <img src="/wordmark.png" alt="Gutguard" />
+                      <img src="/wordmark.webp" alt="Gutguard" />
                       <div className="lc-lifestyle">Lifestyle</div>
                     </div>
                     <span className="lc-claim">
@@ -451,7 +453,7 @@ export function GinhawaLanding({
             <p className="why-hit">Nothing is sold here.</p>
           </section>
           <footer className="foot">
-            <img src="/wordmark.png" alt="Gutguard" className="foot-mark" width={120} height={21} />
+            <img src="/wordmark.webp" alt="Gutguard" className="foot-mark" width={120} height={21} />
             <p className="foot-emerg">For emergencies, please go to the hospital.</p>
             <nav className="foot-nav" aria-label="Gutguard">
               <a href="#event">Event</a>
@@ -566,7 +568,7 @@ export function GinhawaEmpty() {
     <div id="top" className="gg-surface">
       <TopBar />
       <header className="hero" id="event">
-        <img src="/watermark.png" alt="" aria-hidden="true" className="hero-g" />
+        <img src="/watermark.webp" alt="" aria-hidden="true" className="hero-g" />
         <div className="hero-in">
           <h1>Ginhawa</h1>
           <p className="hero-what">No event is scheduled right now.</p>
