@@ -2,7 +2,6 @@ import Link from "next/link";
 import {
   CalendarDays,
   CheckCircle2,
-  Coins,
   Flame,
   Gift,
   MapPin,
@@ -36,6 +35,15 @@ type ProspectRow = {
   email: string | null;
   stage: string;
   created_at: string;
+};
+
+/** One row from get_member_dashboard_counts. */
+type DashboardCounts = {
+  referrals: number;
+  attributed: number;
+  prospects: number;
+  hosted_events: number;
+  prospects_today: number;
 };
 
 type MemberNoZeroRow = {
@@ -93,34 +101,17 @@ export default async function MemberDashboardPage({
   const today = new Date().toISOString().split("T")[0]!;
 
   const [
-    referrals,
-    attributed,
-    prospectsCount,
-    hostedEvents,
+    counts,
     recentProspects,
-    myCommissions,
     memberNoZeroData,
-    todayProspects,
     registrations,
     month,
     muster,
   ] = await Promise.all([
+    // Five counters in one call: see supabase/dashboard_counts.sql.
     supabase
-      .from("referrals")
-      .select("id", { count: "exact", head: true })
-      .eq("referrer_member_id", member.id),
-    supabase
-      .from("event_registrations")
-      .select("id", { count: "exact", head: true })
-      .eq("sponsor_member_id", member.id),
-    supabase
-      .from("prospects")
-      .select("id", { count: "exact", head: true })
-      .eq("sponsor_member_id", member.id),
-    supabase
-      .from("events")
-      .select("id", { count: "exact", head: true })
-      .or(`host_member_id.eq.${member.id},created_by_profile_id.eq.${profileId}`),
+      .rpc("get_member_dashboard_counts", { p_since: `${today}T00:00:00.000Z` })
+      .maybeSingle<DashboardCounts>(),
     supabase
       .from("prospects")
       .select("id, full_name, email, stage, created_at")
@@ -129,20 +120,10 @@ export default async function MemberDashboardPage({
       .limit(100)
       .returns<ProspectRow[]>(),
     supabase
-      .from("commissions")
-      .select("amount, status")
-      .eq("earner_member_id", member.id)
-      .returns<{ amount: string; status: string }[]>(),
-    supabase
       .from("members")
       .select("no_zero_current_streak, no_zero_best_streak, joined_at, metadata")
       .eq("id", member.id)
       .maybeSingle<MemberNoZeroRow>(),
-    supabase
-      .from("prospects")
-      .select("id", { count: "exact", head: true })
-      .eq("sponsor_member_id", member.id)
-      .gte("created_at", `${today}T00:00:00.000Z`),
     supabase
       .from("event_registrations")
       .select(
@@ -163,20 +144,16 @@ export default async function MemberDashboardPage({
     getMusterData(supabase, member.id),
   ]);
 
-  const pendingEarnings = (myCommissions.data ?? [])
-    .filter((c) => c.status === "pending")
-    .reduce((acc, c) => acc + Number(c.amount), 0);
-
   const noZero = await updateNoZeroStreak(
     supabase,
     member.id,
-    todayProspects.count ?? 0,
+    counts.data?.prospects_today ?? 0,
     memberNoZeroData.data ?? null,
   );
 
   month.currentStreak = noZero.currentStreak;
   month.bestStreak = noZero.bestStreak;
-  muster.today.prospects = todayProspects.count ?? 0;
+  muster.today.prospects = counts.data?.prospects_today ?? 0;
 
   const memberState = deriveMemberState(
     noZero.currentStreak,
@@ -235,10 +212,6 @@ export default async function MemberDashboardPage({
           <Users aria-hidden="true" />
           My prospects
         </Link>
-        <Link href="/member/earnings" className={cn(buttonVariants({ variant: "outline" }))}>
-          <Coins aria-hidden="true" />
-          Earnings
-        </Link>
       </div>
 
       <Card className="p-0">
@@ -271,39 +244,29 @@ export default async function MemberDashboardPage({
         )}
       </Card>
 
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <DashboardCard
           icon={Gift}
           label="Referral links"
-          value={String(referrals.count ?? 0)}
+          value={String(counts.data?.referrals ?? 0)}
           tone="gold"
         />
         <DashboardCard
           icon={Ticket}
           label="Attributed sign-ups"
-          value={String(attributed.count ?? 0)}
+          value={String(counts.data?.attributed ?? 0)}
           tone="success"
         />
         <DashboardCard
           icon={Users}
           label="Sponsored prospects"
-          value={String(prospectsCount.count ?? 0)}
+          value={String(counts.data?.prospects ?? 0)}
           tone="purple"
         />
         <DashboardCard
           icon={CalendarDays}
           label="My events"
-          value={String(hostedEvents.count ?? 0)}
-        />
-        <DashboardCard
-          icon={Coins}
-          label="Pending earnings"
-          value={`PHP ${pendingEarnings.toLocaleString("en-PH", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })}`}
-          tone="gold"
-          className="col-span-2 lg:col-span-1"
+          value={String(counts.data?.hosted_events ?? 0)}
         />
       </section>
     </div>

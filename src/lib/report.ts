@@ -61,35 +61,85 @@ type RegRow = {
 };
 type SponsorRow = { registration_id: string; ref_code: string | null; sponsor_name: string | null };
 
-export async function buildEventReportRows(
+/** Everything one event's rows are built from. */
+type EventData = {
+  regs: RegRow[];
+  checkedInAt: Map<string, string>;
+  sponsors: SponsorRow[];
+};
+
+type AttRow = { event_id: string; registration_id: string; checked_in_at: string };
+
+/** Group rows by event id, keeping every event in `ids` present. */
+function groupBy<T>(ids: string[], rows: T[], key: (row: T) => string): Map<string, T[]> {
+  const out = new Map<string, T[]>(ids.map((id) => [id, []]));
+  for (const row of rows) out.get(key(row))?.push(row);
+  return out;
+}
+
+const REG_COLUMNS =
+  "id, event_id, registration_kind, attendee_name, attendee_email, attendee_phone, admin_note";
+
+/**
+ * Read every event's registrations, check-ins and sponsors in three calls.
+ *
+ * The bulk export used to call this per event, so a 200-event export was 600
+ * round trips. Batching keeps it at three whatever the event count.
+ */
+async function fetchEventData(
   supabase: GemaClient,
-  event: ReportEvent,
-  { notes = false }: ReportOptions = {},
-): Promise<ReportRow[]> {
+  eventIds: string[],
+): Promise<Map<string, EventData>> {
+  const byId = new Map<string, EventData>(
+    eventIds.map((id) => [id, { regs: [], checkedInAt: new Map(), sponsors: [] }]),
+  );
+  if (eventIds.length === 0) return byId;
+
   const [regsRes, attsRes, sponsorsRes] = await Promise.all([
     supabase
       .from("event_registrations")
-      .select(
-        "id, registration_kind, attendee_name, attendee_email, attendee_phone, admin_note",
-      )
-      .eq("event_id", event.id)
+      .select(REG_COLUMNS)
+      .in("event_id", eventIds)
       .neq("status", "cancelled")
       .order("registered_at", { ascending: true })
-      .returns<RegRow[]>(),
+      .returns<(RegRow & { event_id: string })[]>(),
     supabase
       .from("attendance_records")
-      .select("registration_id, checked_in_at")
-      .eq("event_id", event.id)
-      .returns<{ registration_id: string; checked_in_at: string }[]>(),
-    supabase.rpc("get_event_attendee_sponsors", { p_event_id: event.id }),
+      .select("event_id, registration_id, checked_in_at")
+      .in("event_id", eventIds)
+      .returns<AttRow[]>(),
+    supabase.rpc("get_events_attendee_sponsors", { p_event_ids: eventIds }),
   ]);
 
-  const regs = regsRes.data ?? [];
-  const checkedInAt = new Map(
-    (attsRes.data ?? []).map((a) => [a.registration_id, a.checked_in_at]),
+  const regsByEvent = groupBy(eventIds, regsRes.data ?? [], (r) => r.event_id);
+  const attsByEvent = groupBy(eventIds, attsRes.data ?? [], (a) => a.event_id);
+  const sponsorsByEvent = groupBy(
+    eventIds,
+    (sponsorsRes.data ?? []) as (SponsorRow & { event_id: string })[],
+    (s) => s.event_id,
   );
+
+  for (const id of eventIds) {
+    byId.set(id, {
+      regs: regsByEvent.get(id) ?? [],
+      checkedInAt: new Map(
+        (attsByEvent.get(id) ?? []).map((a) => [a.registration_id, a.checked_in_at]),
+      ),
+      sponsors: sponsorsByEvent.get(id) ?? [],
+    });
+  }
+  return byId;
+}
+
+/** Rows for one event, from data already read. Pure: no queries. */
+function rowsForEvent(
+  event: ReportEvent,
+  data: EventData,
+  { notes = false }: ReportOptions = {},
+): ReportRow[] {
+  const { regs, checkedInAt } = data;
   const checkedIn = new Set(checkedInAt.keys());
-  const allSponsors = (sponsorsRes.data ?? []) as SponsorRow[];
+  const allSponsors = data.sponsors;
   const sponsors = allSponsors.filter((s) => s.ref_code);
   const sponsorById = new Map(allSponsors.map((s) => [s.registration_id, s]));
 
@@ -161,6 +211,29 @@ export async function buildEventReportRows(
     rows.push(row);
   }
   return rows;
+}
+
+/** One event's report rows. */
+export async function buildEventReportRows(
+  supabase: GemaClient,
+  event: ReportEvent,
+  options: ReportOptions = {},
+): Promise<ReportRow[]> {
+  const data = await fetchEventData(supabase, [event.id]);
+  return rowsForEvent(event, data.get(event.id)!, options);
+}
+
+/** Report rows for many events, in the order given, in three queries. */
+export async function buildEventsReportRows(
+  supabase: GemaClient,
+  events: ReportEvent[],
+  options: ReportOptions = {},
+): Promise<ReportRow[]> {
+  const data = await fetchEventData(
+    supabase,
+    events.map((e) => e.id),
+  );
+  return events.flatMap((event) => rowsForEvent(event, data.get(event.id)!, options));
 }
 
 function csvCell(value: string | number): string {

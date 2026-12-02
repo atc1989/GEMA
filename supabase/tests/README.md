@@ -1,8 +1,8 @@
 # Database tests
 
 `./run.sh` builds a throwaway Postgres from `bootstrap_staging_shape.sql`,
-applies `change3_shared_person_profiles.sql` and then
-`change4_lazy_product_rows.sql` — each twice, so a migration that is not
+applies `change3_shared_person_profiles.sql`, `change4_lazy_product_rows.sql`
+and `rls_initplan_wrap.sql` — each twice, so a migration that is not
 idempotent fails here — and runs each `database/*.test.sql`. A migration that
 would fail against the real schema fails here first.
 

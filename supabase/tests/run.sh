@@ -78,6 +78,14 @@ SQL
 )
 echo "after fix:  duplicate card number -> $(echo "$after4" | grep -o 'duplicate key value.*' | head -1 || echo 'STILL ALLOWED')"
 
+# The RLS InitPlan wrap. Applied twice: the rewriter normalises an existing
+# wrapper before adding one, so a second run must be a no-op, not a nest.
+printf '%-46s ' "rls_initplan_wrap.sql"
+psql -q -v ON_ERROR_STOP=1 -d postgres -f "$HERE/../rls_initplan_wrap.sql" >/dev/null 2>"$WORK/err.log"   && echo applied || { echo FAILED; cat "$WORK/err.log"; exit 1; }
+
+printf '%-46s ' "re-apply (idempotency)"
+psql -q -v ON_ERROR_STOP=1 -d postgres -f "$HERE/../rls_initplan_wrap.sql" >/dev/null 2>"$WORK/err.log"   && echo ok || { echo FAILED; cat "$WORK/err.log"; exit 1; }
+
 for t in "$HERE"/database/*.test.sql; do
   printf '%-46s ' "$(basename "$t")"
   psql -q -X -v ON_ERROR_STOP=1 -d postgres -f "$t" >/dev/null 2>"$WORK/err.log" \

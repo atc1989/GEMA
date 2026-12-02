@@ -3,7 +3,7 @@
 This design normalizes the GEMA Member and Prospect prototypes into one
 Supabase-backed model for public registration, authenticated member activity,
 admin event management, MLM genealogy, referral attribution, QR check-ins,
-commission calculation, and notifications.
+and notifications.
 
 ## Existing Supabase Project
 
@@ -13,17 +13,15 @@ that project because it is a fresh-database schema.
 
 Use `supabase/gema_existing_project_migration.sql` instead. It preserves the
 existing commerce tables, extends `profiles` with GEMA role fields, and links
-GEMA conversion/commission records to `orders`, `order_items`, and `products`.
+GEMA conversion records to `orders`, `order_items`, and `products`.
 
 Existing table usage:
 - `profiles`: remains the auth/user identity table; GEMA adds `role`,
   `is_admin`, `avatar_url`, and `last_seen_at`.
-- `products`: remains the product catalog; commissions can reference
-  `commissions.product_id`.
-- `orders`: remains the purchase/pay-in source of truth; referrals,
-  prospects, and commissions can reference converted orders.
-- `order_items`: remains product-level purchase detail; commissions can
-  reference item-level earnings when needed.
+- `products`: remains the product catalog.
+- `orders`: remains the purchase/pay-in source of truth; referrals and
+  prospects can reference converted orders.
+- `order_items`: remains product-level purchase detail.
 - `addresses`: remains shipping/customer address data. Event venues stay on
   `events` for now because the existing address shape is commerce-oriented.
 
@@ -282,40 +280,8 @@ Primary key: `(ancestor_member_id, descendant_member_id)`
 Foreign keys: `ancestor_member_id -> members(id)`, `descendant_member_id -> members(id)`
 Indexes: `(descendant_member_id, depth)`, `(ancestor_member_id, depth)`
 
-### commissions
-Purpose: calculated commission ledger for pay-ins, conversions, referral rewards, rank-based rates, reversals, approvals, and payouts.
-
-Columns:
-| Column | Type |
-| --- | --- |
-| id | uuid |
-| earner_member_id | uuid |
-| source_member_id | uuid |
-| source_prospect_id | uuid |
-| referral_id | uuid |
-| registration_id | uuid |
-| rank_id | smallint |
-| level_depth | integer |
-| basis_amount | numeric(12,2) |
-| commission_rate_bps | integer |
-| amount | numeric(12,2) |
-| currency | char(3) |
-| status | commission_status |
-| period_start | date |
-| period_end | date |
-| approved_at | timestamptz |
-| paid_at | timestamptz |
-| reversed_at | timestamptz |
-| metadata | jsonb |
-| created_at | timestamptz |
-| updated_at | timestamptz |
-
-Primary key: `id`
-Foreign keys: `earner_member_id -> members(id)`, `source_member_id -> members(id)`, `source_prospect_id -> prospects(id)`, `referral_id -> referrals(id)`, `registration_id -> event_registrations(id)`, `rank_id -> ranks(id)`
-Indexes: `(earner_member_id, period_start, period_end)`, `status`, partial `referral_id`
-
 ### notifications
-Purpose: in-app/email/SMS/push/webhook queue for reminders, cancellations, registrations, scans, rank-ups, commissions, and prospect follow-up tasks.
+Purpose: in-app/email/SMS/push/webhook queue for reminders, cancellations, registrations, scans, rank-ups, and prospect follow-up tasks.
 
 Columns:
 | Column | Type |
@@ -359,10 +325,9 @@ Access model:
 - Members can read sponsored prospects, sponsored registrations, and limited downline genealogy.
 - Event creators/hosts can manage their own events, speakers, registrations, and attendance records.
 - Admins can manage all tables through the `profiles.is_admin` or `profiles.role = 'admin'` check.
-- Commission writes are admin/service-role only; members can read only their own commission ledger.
 - Notifications are visible to their recipients; scheduling/sending is admin/service-role work.
 
-Important production note: high-risk writes such as QR scan, attendance confirmation, prospect conversion, genealogy rebuild, commission calculation, and notification fanout should run in server actions or Edge Functions using validated inputs. Do not expose those mutations directly to the browser.
+Important production note: high-risk writes such as QR scan, attendance confirmation, prospect conversion, genealogy rebuild, and notification fanout should run in server actions or Edge Functions using validated inputs. Do not expose those mutations directly to the browser.
 
 ## Supabase Auth Integration Strategy
 
@@ -375,7 +340,7 @@ Important production note: high-risk writes such as QR scan, attendance confirma
    - `(public)` allows anonymous access.
    - `(member)` requires a Supabase session and an active `members` row.
    - `(admin)` requires `profiles.role = 'admin'` or `is_admin = true`.
-7. Use service-role credentials only on the server for privileged workflows: commission generation, notification dispatch, admin imports, and genealogy repair.
+7. Use service-role credentials only on the server for privileged workflows: notification dispatch, admin imports, and genealogy repair.
 
 ## Recommended Server Actions
 
@@ -403,12 +368,8 @@ Prospect and referral actions:
 - `convertProspectToMember(prospectId, profileId, sponsorMemberId)`
 - `listSponsoredProspects(filters)`
 
-MLM and commission actions:
+MLM actions:
 - `rebuildGenealogyForMember(memberId)`
-- `calculateCommissionsForConversion(memberId, sourceRegistrationId)`
-- `approveCommission(commissionId)`
-- `markCommissionPaid(commissionId, payoutReference)`
-- `reverseCommission(commissionId, reason)`
 - `evaluateRankProgress(memberId)`
 
 Notification actions:
@@ -432,7 +393,6 @@ Analytics actions:
 - Member and prospect identity are mixed in UI state. Production needs separate `profiles`, `members`, and `prospects` records with explicit conversion flow.
 - Referral attribution is only a URL parameter. Production needs persistent referral records, expiry, claim/convert status, and source event attribution.
 - Genealogy is implied but not modeled. Production MLM needs a closure table for fast upline/downline queries at 100,000+ members.
-- Commission/pay-in data is represented as counters. Production needs a ledger with source event/registration/member, period, status, approvals, reversals, and payout references.
 - Rank and reward logic is hardcoded. Production needs rank definitions and requirements stored in data, with deterministic server-side evaluation.
 - Event cancellation only shows a toast. Production needs queued notifications to every registrant and an auditable cancellation timestamp/reason.
 - No-Zero streaks are computed from local arrays. Production should derive from attendance records and cache current/best streaks on `members`.

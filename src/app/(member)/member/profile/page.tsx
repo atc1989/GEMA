@@ -5,7 +5,6 @@ import {
   BadgeCheck,
   CalendarDays,
   ChevronRight,
-  Coins,
   Flame,
   Gift,
   IdCard,
@@ -23,7 +22,7 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PaginatedList } from "@/components/ui/paginated-list";
 import { requireMember } from "@/lib/auth/require-member";
-import type { CommissionStatus, ProspectStage } from "@/lib/database/types";
+import type { ProspectStage } from "@/lib/database/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -52,11 +51,6 @@ type ProspectRow = {
   created_at: string;
 };
 
-type CommissionRow = {
-  amount: string;
-  status: CommissionStatus;
-};
-
 type ReferralRow = {
   ref_code: string;
   status: string;
@@ -78,13 +72,6 @@ function formatDate(iso: string | null) {
   }).format(new Date(iso));
 }
 
-function peso(n: number) {
-  return `PHP ${n.toLocaleString("en-PH", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
-
 export default async function MemberProfilePage() {
   const { profile, member } = await requireMember();
   const supabase = await createSupabaseServerClient();
@@ -95,7 +82,6 @@ export default async function MemberProfilePage() {
     prospectsRes,
     referralsRes,
     registrationsRes,
-    commissionsRes,
   ] = await Promise.all([
     supabase
       .from("members")
@@ -125,11 +111,6 @@ export default async function MemberProfilePage() {
       .select("id", { count: "exact", head: true })
       .eq("member_id", member.id)
       .eq("status", "attended"),
-    supabase
-      .from("commissions")
-      .select("amount, status")
-      .eq("earner_member_id", member.id)
-      .returns<CommissionRow[]>(),
   ]);
 
   const memberProfile = memberProfileRes.data;
@@ -146,14 +127,7 @@ export default async function MemberProfilePage() {
 
   const prospects = prospectsRes.data ?? [];
   const referrals = referralsRes.data ?? [];
-  const commissions = commissionsRes.data ?? [];
   const convertedProspects = prospects.filter((p) => p.converted_member_id).length;
-  const paidEarnings = commissions
-    .filter((commission) => commission.status === "paid")
-    .reduce((acc, commission) => acc + Number(commission.amount), 0);
-  const pendingEarnings = commissions
-    .filter((commission) => commission.status === "pending")
-    .reduce((acc, commission) => acc + Number(commission.amount), 0);
   const attendedEvents = registrationsRes.count ?? 0;
 
   const currentStreak = memberProfile?.no_zero_current_streak ?? 0;
@@ -177,12 +151,6 @@ export default async function MemberProfilePage() {
       description: "Convert a sponsored prospect.",
       earned: convertedProspects > 0,
       icon: BadgeCheck,
-    },
-    {
-      label: "Paid Builder",
-      description: "Receive a paid commission.",
-      earned: paidEarnings > 0,
-      icon: Coins,
     },
     {
       label: "Rank Progress",
@@ -211,7 +179,7 @@ export default async function MemberProfilePage() {
         username={member.username}
       />
 
-      <section className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-5">
+      <section className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-4">
         <DashboardCard
           icon={Flame}
           label="Current streak"
@@ -238,12 +206,6 @@ export default async function MemberProfilePage() {
           value={String(referrals.length)}
           helper={activeReferral ? activeReferral.ref_code : "Create one"}
           tone="success"
-        />
-        <DashboardCard
-          icon={Coins}
-          label="Pending earnings"
-          value={peso(pendingEarnings)}
-          tone="gold"
         />
       </section>
 
@@ -415,10 +377,9 @@ export default async function MemberProfilePage() {
         <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
           Quick links
         </p>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           <QuickLink href="/member/events" icon={CalendarDays} label="Events and passes" />
           <QuickLink href="/member/prospects" icon={Users} label="My prospects" />
-          <QuickLink href="/member/earnings" icon={Coins} label="Earnings" />
           <QuickLink href="/member/settings" icon={Settings} label="Account settings" />
         </div>
       </section>

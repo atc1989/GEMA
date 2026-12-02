@@ -44,12 +44,6 @@ export type ReferralStatus =
   | "expired"
   | "converted"
   | "cancelled";
-export type CommissionStatus =
-  | "pending"
-  | "approved"
-  | "paid"
-  | "reversed"
-  | "void";
 export type NotificationChannel = "in_app" | "email" | "sms" | "push" | "webhook";
 export type NotificationStatus = "queued" | "sent" | "failed" | "read" | "cancelled";
 
@@ -246,33 +240,6 @@ export interface Genealogy {
   depth: number;
   path: string | null;
   createdAt: string;
-}
-
-export interface Commission {
-  id: string;
-  earnerMemberId: string;
-  sourceMemberId: string | null;
-  sourceProspectId: string | null;
-  referralId: string | null;
-  registrationId: string | null;
-  orderId: string | null;
-  orderItemId: string | null;
-  productId: string | null;
-  rankId: number | null;
-  levelDepth: number;
-  basisAmount: string;
-  commissionRateBps: number;
-  amount: string;
-  currency: string;
-  status: CommissionStatus;
-  periodStart: string | null;
-  periodEnd: string | null;
-  approvedAt: string | null;
-  paidAt: string | null;
-  reversedAt: string | null;
-  metadata: Record<string, unknown>;
-  createdAt: string;
-  updatedAt: string;
 }
 
 export interface Notification {

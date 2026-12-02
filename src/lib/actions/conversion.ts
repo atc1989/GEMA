@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { convertProspectSchema, type ConvertProspectInput } from "@/lib/schemas/commission";
+import { convertProspectSchema, type ConvertProspectInput } from "@/lib/schemas/conversion";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -15,7 +15,7 @@ export type ActionResult<T> =
 /**
  * Converts a prospect into an active member. Creates (or links) an auth account
  * + profile via the service-role client, then runs the DB transaction
- * (member + genealogy + commissions) through the convert_prospect_to_member RPC.
+ * (member + genealogy) through the convert_prospect_to_member RPC.
  */
 export async function convertProspect(
   input: ConvertProspectInput,
@@ -108,6 +108,5 @@ export async function convertProspect(
 
   const result = data as { member_id: string };
   revalidatePath("/admin/prospects");
-  revalidatePath("/admin/commissions");
   return { ok: true, data: { memberId: result.member_id } };
 }

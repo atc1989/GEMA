@@ -32,9 +32,13 @@ async function hydrateLanding(
   };
 }
 
-/** Published landing for a slug, plus live seats. Deduped per request. */
-export const getPublishedLandingBySlug = cache(
-  async (slug: string, ref?: string | null): Promise<PublicLanding | null> => {
+/**
+ * Published landing for a slug, plus live seats. Deduped per request.
+ * Keyed on the slug alone: `cache()` keys on the argument list, so a second
+ * caller passing `ref` would otherwise miss and re-run the whole load.
+ */
+const fetchPublishedLanding = cache(
+  async (slug: string): Promise<PublicLanding | null> => {
     const trimmed = slug.trim();
     if (!trimmed) return null;
 
@@ -44,9 +48,25 @@ export const getPublishedLandingBySlug = cache(
     });
     if (error || data == null) return null;
 
-    return hydrateLanding(data, ref);
+    return hydrateLanding(data);
   },
 );
+
+/** Published landing for a slug, with `ref` carried onto the book link. */
+export async function getPublishedLandingBySlug(
+  slug: string,
+  ref?: string | null,
+): Promise<PublicLanding | null> {
+  const landing = await fetchPublishedLanding(slug);
+  if (!landing) return null;
+
+  // ponytail: ref only reaches bookUrl, so it stays out of the cache key and
+  // generateMetadata shares the page's fetch instead of repeating it.
+  return {
+    ...landing,
+    bookUrl: resolveBookUrl(landing.sourceEventId, landing.bookUrl, ref),
+  };
+}
 
 /**
  * Host/admin draft preview for a slug (published or unpublished).

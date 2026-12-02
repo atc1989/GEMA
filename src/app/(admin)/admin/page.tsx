@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, CalendarClock, CalendarDays, LogOut, UserCheck, Users } from "lucide-react";
+import { CalendarClock, CalendarDays, LogOut, UserCheck, Users } from "lucide-react";
 
 import { EventListItem } from "@/components/event/event-list-item";
 import { DashboardCard } from "@/components/dashboard/dashboard-card";
@@ -23,8 +23,6 @@ export default async function AdminPage() {
     { count: pendingCount },
     { count: prospectCount },
     { count: memberCount },
-    { count: commissionCount },
-    { count: paidCommissionCount },
     { data: upcomingRows },
   ] = await Promise.all([
     supabase.from("events").select("id", { count: "exact", head: true }),
@@ -38,11 +36,6 @@ export default async function AdminPage() {
       .eq("status", "draft"),
     supabase.from("prospects").select("id", { count: "exact", head: true }),
     supabase.from("members").select("id", { count: "exact", head: true }),
-    supabase.from("commissions").select("id", { count: "exact", head: true }),
-    supabase
-      .from("commissions")
-      .select("id", { count: "exact", head: true })
-      .in("status", ["approved", "paid"]),
     supabase
       .from("events")
       .select("*")
@@ -69,7 +62,7 @@ export default async function AdminPage() {
         </form>
       </div>
 
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <DashboardCard
           icon={CalendarDays}
           label="Events"
@@ -96,13 +89,6 @@ export default async function AdminPage() {
           value={String(memberCount ?? 0)}
           helper="converted"
           tone="purple"
-        />
-        <DashboardCard
-          icon={BarChart3}
-          label="Commissions"
-          value={String(commissionCount ?? 0)}
-          helper={`${paidCommissionCount ?? 0} approved/paid`}
-          tone="gold"
         />
       </section>
 

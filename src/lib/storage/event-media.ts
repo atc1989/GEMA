@@ -1,6 +1,7 @@
 "use client";
 
 import type { MediaKind } from "@/lib/ginhawa/media";
+import { downscaleImage } from "@/lib/storage/downscale";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 /** Public Storage bucket for landing carousel media. See supabase/event_media_storage.sql. */
@@ -104,11 +105,13 @@ export async function uploadEventMedia(
     const supabase = createSupabaseBrowserClient();
     const bucket = supabase.storage.from(EVENT_MEDIA_BUCKET);
     const isVideo = file.type.startsWith("video/");
-    const ext = file.name.split(".").pop()?.toLowerCase() || (isVideo ? "mp4" : "jpg");
+    // Videos pass through untouched; a still is uploaded at display size.
+    const upload = isVideo ? file : await downscaleImage(file);
+    const ext = upload.name.split(".").pop()?.toLowerCase() || (isVideo ? "mp4" : "jpg");
 
-    const path = storagePath(file, ext);
-    const { error } = await bucket.upload(path, file, {
-      contentType: file.type,
+    const path = storagePath(upload, ext);
+    const { error } = await bucket.upload(path, upload, {
+      contentType: upload.type,
       upsert: false,
     });
     if (error) return { ok: false, error: "Upload failed. Try again." };

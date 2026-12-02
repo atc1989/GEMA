@@ -1,5 +1,6 @@
 "use client";
 
+import { downscaleImage } from "@/lib/storage/downscale";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 /** Public Storage bucket for speaker photos and custom event banners. */
@@ -21,11 +22,13 @@ export async function uploadEventPhoto(
 
   try {
     const supabase = createSupabaseBrowserClient();
-    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    // Validated on the file the user picked; uploaded at display size.
+    const upload = await downscaleImage(file);
+    const ext = upload.name.split(".").pop()?.toLowerCase() || "jpg";
     const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
     const { error } = await supabase.storage
       .from(EVENT_PHOTOS_BUCKET)
-      .upload(path, file, { contentType: file.type, upsert: false });
+      .upload(path, upload, { contentType: upload.type, upsert: false });
 
     if (error) return { ok: false, error: "Upload failed. Try again." };
 

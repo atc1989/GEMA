@@ -47,7 +47,7 @@ export function SizzleLanding({
     <div className="sz-surface" id="top">
       <header className="sz-top">
         <a className="sz-brand" href="#top">
-          <img src="/wordmark.png" alt="Gutguard" width={110} height={19} />
+          <img src="/wordmark.webp" alt="Gutguard" width={110} height={19} />
           <em>Sizzle</em>
         </a>
         <nav className="sz-nav" aria-label="Primary">
@@ -158,7 +158,7 @@ export function SizzleLanding({
       </main>
 
       <footer className="sz-foot">
-        <img src="/wordmark.png" alt="Gutguard" width={100} height={18} />
+        <img src="/wordmark.webp" alt="Gutguard" width={100} height={18} />
         {landing.bookUrl ? (
           <a className="sz-btn sz-btn--solid" href={landing.bookUrl}>
             Reserve my seat

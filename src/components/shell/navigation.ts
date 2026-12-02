@@ -3,7 +3,6 @@ import {
   CalendarCheck,
   CalendarDays,
   CalendarRange,
-  Coins,
   Gift,
   Home,
   IdCard,
@@ -42,7 +41,6 @@ export const memberNavigation: NavigationItem[] = [
   { href: "/member/calendar", label: "Calendar", icon: CalendarCheck },
   { href: "/member/referrals", label: "Referrals", icon: Gift },
   { href: "/member/prospects", label: "Prospects", icon: Users, mobilePrimary: true },
-  { href: "/member/earnings", label: "Earnings", icon: Coins },
 ];
 
 export const adminNavigation: NavigationItem[] = [
@@ -51,7 +49,6 @@ export const adminNavigation: NavigationItem[] = [
   { href: "/admin/ginhawa", label: "Landings", icon: Stethoscope },
   { href: "/admin/calendar", label: "Calendar", icon: CalendarRange },
   { href: "/admin/prospects", label: "Prospects", icon: Users, mobilePrimary: true },
-  { href: "/admin/commissions", label: "Commissions", icon: Coins },
   { href: "/admin/members", label: "Members", icon: IdCard, exact: true, mobilePrimary: true },
   { href: "/admin/members/event-permissions", label: "Event Permissions", icon: ToggleLeft },
 ];

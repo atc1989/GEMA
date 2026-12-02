@@ -1,6 +1,5 @@
 "use client";
 
-import { BrowserQRCodeReader } from "@zxing/browser";
 import type { IScannerControls } from "@zxing/browser";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -114,6 +113,9 @@ export function AttendanceScanner({ eventId }: { eventId: string }) {
     startingRef.current = true;
     setCameraError(null);
     try {
+      // Loaded here, not at module scope: @zxing/browser is most of this
+      // route's JS and is useless until the camera actually starts.
+      const { BrowserQRCodeReader } = await import("@zxing/browser");
       const reader = new BrowserQRCodeReader();
       const controls = await reader.decodeFromConstraints(
         { video: { facingMode: { ideal: "environment" } } },

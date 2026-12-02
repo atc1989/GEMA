@@ -116,20 +116,22 @@ export function CheckupLanding({
     />
   ) : (
     <img
-      src="/venue-map.png"
+      src="/venue-map.webp"
       alt={landing.venueName ? `Map of ${landing.venueName}` : "Map of the venue"}
       width={640}
       height={420}
+      loading="lazy"
+      decoding="async"
     />
   );
 
   return (
     <div className="ck-surface" id="top">
       <header className="ck-hero" id="event" ref={hero}>
-        <img src="/watermark.png" alt="" aria-hidden="true" className="ck-hero-g" />
+        <img src="/watermark.webp" alt="" aria-hidden="true" className="ck-hero-g" />
         <div className="ck-hero-in">
           <div className="ck-brandline">
-            <img src="/wordmark.png" alt="Gutguard" width={110} height={19} />
+            <img src="/wordmark.webp" alt="Gutguard" width={110} height={19} />
             <em>Ginhawa</em>
           </div>
 
@@ -211,7 +213,7 @@ export function CheckupLanding({
         {showGut ? (
           <section className="ck-gut">
             <div className="ck-gut-mark" aria-hidden="true">
-              <img src="/watermark.png" alt="" />
+              <img src="/watermark.webp" alt="" />
             </div>
             {landing.gutTitle ? <h3>{landing.gutTitle}</h3> : null}
             {landing.gutBody ? <p>{landing.gutBody}</p> : null}
@@ -256,10 +258,10 @@ export function CheckupLanding({
 
             {holder ? (
               <div className="ck-lc">
-                <img src="/watermark.png" alt="" aria-hidden="true" className="ck-lc-mark" />
+                <img src="/watermark.webp" alt="" aria-hidden="true" className="ck-lc-mark" />
                 <div className="ck-lc-body">
                   <div className="ck-lc-brand">
-                    <img src="/wordmark.png" alt="Gutguard" width={110} height={19} />
+                    <img src="/wordmark.webp" alt="Gutguard" width={110} height={19} />
                     <div className="ck-lc-lifestyle">Lifestyle</div>
                   </div>
                   <div className="ck-lc-name">{holder.name}</div>
@@ -284,10 +286,10 @@ export function CheckupLanding({
                 data-book-cta
                 aria-label="Claim your Ginhawa Pass"
               >
-                <img src="/watermark.png" alt="" aria-hidden="true" className="ck-lc-mark" />
+                <img src="/watermark.webp" alt="" aria-hidden="true" className="ck-lc-mark" />
                 <div className="ck-lc-body">
                   <div className="ck-lc-brand">
-                    <img src="/wordmark.png" alt="Gutguard" width={110} height={19} />
+                    <img src="/wordmark.webp" alt="Gutguard" width={110} height={19} />
                     <div className="ck-lc-lifestyle">Lifestyle</div>
                   </div>
                   <span className="ck-lc-name ck-lc-claim">
@@ -422,7 +424,7 @@ export function CheckupLanding({
         </section>
 
         <footer className="ck-foot">
-          <img src="/wordmark.png" alt="Gutguard" className="ck-foot-mark" width={120} height={21} />
+          <img src="/wordmark.webp" alt="Gutguard" className="ck-foot-mark" width={120} height={21} />
           <p>For emergencies, please go to the hospital.</p>
           <p className="ck-legal">
             {landing.clinicians
