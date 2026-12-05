@@ -148,7 +148,10 @@ export function AddSuspectDialog({ className }: { className?: string }) {
 
             <div className="grid gap-2 rounded-2xl bg-secondary/60 px-4 py-3">
               <p className="text-xs font-bold tracking-tight">What Gutguard does with this</p>
-              <dl className="grid gap-1.5 text-xs font-medium leading-5 text-muted-foreground">
+              {/* Not text-muted-foreground: on bg-secondary/60 it measures 4.45:1,
+                  a hair under the 4.5:1 axe requires. The bold <dt> already
+                  separates term from detail without dimming the detail. */}
+              <dl className="grid gap-1.5 text-xs font-medium leading-5">
                 <div>
                   <dt className="inline font-bold text-foreground">What we keep: </dt>
                   <dd className="inline">their full name and mobile number, nothing else.</dd>
@@ -191,20 +194,34 @@ export function AddSuspectDialog({ className }: { className?: string }) {
             </div>
 
             <label className="flex items-start gap-3" htmlFor="suspectConsentAttested">
-              <Checkbox id="suspectConsentAttested" {...register("consentAttested")} />
+              <Checkbox
+                id="suspectConsentAttested"
+                aria-invalid={errors.consentAttested ? true : undefined}
+                aria-describedby={
+                  errors.consentAttested ? "suspectConsentAttestedError" : undefined
+                }
+                {...register("consentAttested")}
+              />
               <span className="text-sm font-semibold leading-5">
                 This person agreed to be on my list.
                 <span className="text-destructive"> *</span>
               </span>
             </label>
             {errors.consentAttested?.message ? (
-              <p className="text-xs font-semibold text-destructive">
+              <p
+                id="suspectConsentAttestedError"
+                className="text-xs font-semibold text-destructive"
+              >
                 {errors.consentAttested.message}
               </p>
             ) : null}
 
+            {/* role="alert" so a refusal from the server — a duplicate number,
+                or an insert the policy rejected — is announced, not just shown. */}
             {errors.root?.message ? (
-              <p className="text-sm font-semibold text-destructive">{errors.root.message}</p>
+              <p role="alert" className="text-sm font-semibold text-destructive">
+                {errors.root.message}
+              </p>
             ) : null}
 
             <div className="flex items-center justify-end gap-2 pt-1">
