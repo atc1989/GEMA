@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { requireMember } from "@/lib/auth/require-member";
 import type { ProspectStage } from "@/lib/database/types";
+import { SUSPECT_NOTICE_VERSION } from "@/lib/privacy";
 import { addSuspectSchema, type AddSuspectInput } from "@/lib/schemas/prospect";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -69,14 +70,6 @@ export async function updateProspectStage(input: {
     },
   };
 }
-
-/**
- * Which version of the collection notice the add-suspect dialog was showing
- * when consent was recorded. "draft-0" is deliberate and temporary: the
- * approved notice wording has not been issued yet, so every row captured
- * before it lands stays identifiable.
- */
-const SUSPECT_NOTICE_VERSION = "draft-0";
 
 /**
  * Adds a suspect to the signed-in member's own list — a person they wrote

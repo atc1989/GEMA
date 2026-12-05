@@ -48,7 +48,7 @@ comment on column prospects.consent_source is
   'Who gave the consent recorded in consent_privacy: ''self'' (the person ticked it themselves, e.g. event registration) or ''member_attested'' (a member entered them and attested to holding their permission).';
 
 comment on column prospects.consent_notice_version is
-  'Which version of the collection notice was on screen when consent was recorded. Rows captured before the notice wording is approved carry ''draft-0''.';
+  'Which version of the collection notice was on screen when consent was recorded. The wording lives in src/lib/privacy.ts; bump the version there whenever it changes so old rows keep pointing at what was actually agreed.';
 
 comment on column prospects.consent_withdrawn_at is
   'Set when consent is withdrawn. Nothing reads this column yet: prospects has no DELETE policy and no suspect-facing delete or block path exists.';

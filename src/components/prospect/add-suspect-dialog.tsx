@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { UserPlus, X } from "lucide-react";
 
 import { addSuspect, type FieldErrors } from "@/lib/actions/prospects";
+import { PRIVACY_CONTACT, SUSPECT_RETENTION_MONTHS } from "@/lib/privacy";
 import { addSuspectSchema, type AddSuspectInput } from "@/lib/schemas/prospect";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -18,13 +19,11 @@ import { cn } from "@/lib/utils";
 /**
  * Adds one suspect to the member's own list.
  *
- * The collection notice below is deliberately incomplete and must not be
- * treated as finished. Under the Philippine Data Privacy Act a notice at the
- * point of collection carries seven elements; the four that are true of this
- * code are stated. The remaining three — the lawful basis, how long an
- * unconverted prospect is kept, and the DPO's contact details — are not
- * invented here, and GEMA has no privacy notice page to link to either. They
- * are the launch gate for this feature, not a detail to fill in later.
+ * The notice below is the collection notice required at the point of
+ * collection, carrying the seven elements the Philippine Data Privacy Act
+ * asks for. Its terms live in src/lib/privacy.ts, and the version string is
+ * stored on every row — so edit the wording and the version together, or we
+ * lose the ability to say what a given person actually agreed to.
  */
 export function AddSuspectDialog({ className }: { className?: string }) {
   const router = useRouter();
@@ -149,11 +148,46 @@ export function AddSuspectDialog({ className }: { className?: string }) {
 
             <div className="grid gap-2 rounded-2xl bg-secondary/60 px-4 py-3">
               <p className="text-xs font-bold tracking-tight">What Gutguard does with this</p>
-              <p className="text-xs font-medium leading-5 text-muted-foreground">
-                Their name and number are stored so you can invite them to your events and track
-                your follow-ups. Only you and a Gutguard admin can see this entry. To have it
-                corrected or removed, ask your admin.
-              </p>
+              <dl className="grid gap-1.5 text-xs font-medium leading-5 text-muted-foreground">
+                <div>
+                  <dt className="inline font-bold text-foreground">What we keep: </dt>
+                  <dd className="inline">their full name and mobile number, nothing else.</dd>
+                </div>
+                <div>
+                  <dt className="inline font-bold text-foreground">Why: </dt>
+                  <dd className="inline">
+                    so you can invite them to Gutguard events and keep track of your follow-ups.
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline font-bold text-foreground">Our basis: </dt>
+                  <dd className="inline">their consent, which you are confirming below.</dd>
+                </div>
+                <div>
+                  <dt className="inline font-bold text-foreground">Who sees it: </dt>
+                  <dd className="inline">
+                    you and Gutguard admins. We do not sell it or pass it to anyone else.
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline font-bold text-foreground">How long: </dt>
+                  <dd className="inline">
+                    until you delete them, or {SUSPECT_RETENTION_MONTHS} months after your last
+                    contact with them, whichever comes first.
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline font-bold text-foreground">Their rights: </dt>
+                  <dd className="inline">
+                    they can ask to see, correct or delete what we hold. You can delete them here;
+                    for anything else they can write to{" "}
+                    <a className="font-bold text-foreground underline" href={`mailto:${PRIVACY_CONTACT}`}>
+                      {PRIVACY_CONTACT}
+                    </a>
+                    , which also reaches our Data Protection Officer.
+                  </dd>
+                </div>
+              </dl>
             </div>
 
             <label className="flex items-start gap-3" htmlFor="suspectConsentAttested">
