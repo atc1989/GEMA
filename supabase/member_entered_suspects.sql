@@ -69,6 +69,13 @@ where consent_source is null
 -- fresh entry, and a suspect with no phone is not constrained at all, because
 -- the dedup rule for name-only entries is still an open question.
 --
+-- Scoped to source = 'member_entry' deliberately. Production already holds 19
+-- (sponsor, phone) groups with duplicates across 55 rows, all of them from the
+-- registration and referral flows, and a wider index could only be created by
+-- deleting real prospects. Those rows are somebody's history and a uniqueness
+-- rule is not a good enough reason to destroy them. This guards the one path
+-- that can still be stopped cleanly: a member typing the same number twice.
+--
 -- This refuses to create the index while duplicates exist rather than deleting
 -- anyone's prospects to make room for it. Resolve them deliberately, then
 -- re-run this file.
@@ -83,13 +90,14 @@ begin
     where phone is not null
       and sponsor_member_id is not null
       and converted_at is null
+      and source = 'member_entry'
     group by sponsor_member_id, phone
     having count(*) > 1
   ) d;
 
   if duplicate_groups > 0 then
     raise exception
-      'prospects holds % (sponsor_member_id, phone) group(s) with duplicates. Resolve them, then re-run this file.',
+      'prospects holds % member-entered (sponsor_member_id, phone) group(s) with duplicates. Resolve them, then re-run this file.',
       duplicate_groups;
   end if;
 end
@@ -99,7 +107,8 @@ create unique index if not exists uniq_prospect_sponsor_phone
   on prospects (sponsor_member_id, phone)
   where phone is not null
     and sponsor_member_id is not null
-    and converted_at is null;
+    and converted_at is null
+    and source = 'member_entry';
 
 -- Applied to Staging fxdsnacuonfvutdquogb on 2026-12-04 (0 existing prospect
 -- rows there, so the backfill was a no-op). Not applied to Production.
