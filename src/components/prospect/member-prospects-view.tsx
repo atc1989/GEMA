@@ -13,16 +13,19 @@ import {
   Phone,
   Search,
   Sparkles,
+  Trash2,
   UserRoundCheck,
   Users,
 } from "lucide-react";
 
 import { matchesSearch } from "@/components/event/event-filter-bar";
+import { AddSuspectDialog } from "@/components/prospect/add-suspect-dialog";
 
-import { updateProspectStage } from "@/lib/actions/prospects";
+import { deleteSuspect, updateProspectStage } from "@/lib/actions/prospects";
 import type { ProspectStage } from "@/lib/database/types";
 import { buttonVariants, Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PagerControls } from "@/components/ui/pager-controls";
 import { DEFAULT_PER_PAGE } from "@/components/ui/pagination";
 import { cn } from "@/lib/utils";
@@ -143,6 +146,10 @@ export function MemberProspectsView({
   const [q, setQ] = useState("");
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Suspect queued for deletion, held until the member confirms. */
+  const [confirmDelete, setConfirmDelete] = useState<MemberProspect | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const focusIndex = focusId ? initialProspects.findIndex((p) => p.id === focusId) : -1;
   const [page, setPage] = useState(
     focusIndex >= 0 ? Math.floor(focusIndex / DEFAULT_PER_PAGE) + 1 : 1,
@@ -220,6 +227,29 @@ export function MemberProspectsView({
     });
   };
 
+  const confirmDeleteSuspect = () => {
+    const target = confirmDelete;
+    if (!target) return;
+
+    setDeleteError(null);
+    setDeleting(true);
+
+    startTransition(async () => {
+      const result = await deleteSuspect({ prospectId: target.id });
+      setDeleting(false);
+
+      if (!result.ok) {
+        // Stays open: the reason matters more than the dialog closing.
+        setDeleteError(result.error);
+        return;
+      }
+
+      setProspects((current) => current.filter((prospect) => prospect.id !== target.id));
+      setConfirmDelete(null);
+      router.refresh();
+    });
+  };
+
   if (prospects.length === 0) {
     return (
       <Card className="flex flex-col items-center px-6 py-9 text-center">
@@ -228,16 +258,16 @@ export function MemberProspectsView({
         </div>
         <h2 className="text-base font-bold tracking-tight">No prospects yet</h2>
         <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-          Share a referral link to an event. Everyone who registers through your links appears here,
-          ready for follow-up.
+          Add the people you plan to invite, or share a referral link so everyone who registers
+          lands here ready for follow-up.
         </p>
-        <Link
-          className={cn(buttonVariants({ variant: "brand" }), "mt-5")}
-          href="/member/referrals"
-        >
-          <Sparkles aria-hidden="true" />
-          Get my link
-        </Link>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+          <AddSuspectDialog />
+          <Link className={cn(buttonVariants({ variant: "outline" }))} href="/member/referrals">
+            <Sparkles aria-hidden="true" />
+            Get my link
+          </Link>
+        </div>
       </Card>
     );
   }
@@ -308,6 +338,7 @@ export function MemberProspectsView({
             })}
           </div>
         </div>
+        <AddSuspectDialog className="sm:shrink-0" />
       </div>
 
       {error ? (
@@ -329,6 +360,13 @@ export function MemberProspectsView({
               prospect.stage !== "followup" &&
               prospect.stage !== "converted" &&
               prospect.stage !== "expired";
+            // Only rows the member typed in. Anything that came from a
+            // registration or referral belongs to event history, and the
+            // DELETE policy refuses it anyway.
+            const canDelete =
+              prospect.source === "member_entry" &&
+              !prospect.convertedMemberId &&
+              prospect.stage !== "converted";
 
             return (
               <Card
@@ -395,27 +433,44 @@ export function MemberProspectsView({
                     <Clock3 className="size-3.5" aria-hidden="true" />
                     <span className="truncate">Last follow-up: {formatDate(prospect.lastContactedAt)}</span>
                   </span>
-                  {canFollowUp ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="soft"
-                      disabled={pendingId === prospect.id}
-                      onClick={() => markFollowUp(prospect.id)}
-                      className="w-full min-[420px]:w-auto"
-                    >
-                      <MessageCircle aria-hidden="true" />
-                      {pendingId === prospect.id ? "Saving..." : "Mark follow-up"}
-                    </Button>
-                  ) : (
-                    <span className="rounded-lg bg-muted px-2.5 py-1.5 text-[11px] font-black text-muted-foreground">
-                      {prospect.stage === "followup"
-                        ? "Ready for next touch"
-                        : prospect.stage === "converted"
-                          ? "Member converted"
-                          : "Closed"}
-                    </span>
-                  )}
+                  <div className="grid gap-2 min-[420px]:flex min-[420px]:items-center min-[420px]:gap-2">
+                    {canDelete ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="w-full text-destructive hover:bg-destructive/10 hover:text-destructive min-[420px]:w-auto"
+                        onClick={() => {
+                          setDeleteError(null);
+                          setConfirmDelete(prospect);
+                        }}
+                      >
+                        <Trash2 aria-hidden="true" />
+                        Delete
+                      </Button>
+                    ) : null}
+                    {canFollowUp ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="soft"
+                        disabled={pendingId === prospect.id}
+                        onClick={() => markFollowUp(prospect.id)}
+                        className="w-full min-[420px]:w-auto"
+                      >
+                        <MessageCircle aria-hidden="true" />
+                        {pendingId === prospect.id ? "Saving..." : "Mark follow-up"}
+                      </Button>
+                    ) : (
+                      <span className="rounded-lg bg-muted px-2.5 py-1.5 text-center text-[11px] font-black text-muted-foreground">
+                        {prospect.stage === "followup"
+                          ? "Ready for next touch"
+                          : prospect.stage === "converted"
+                            ? "Member converted"
+                            : "Closed"}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </Card>
             );
@@ -428,6 +483,26 @@ export function MemberProspectsView({
         perPage={perPage}
         onPage={setPage}
         onPerPage={setPerPage}
+      />
+
+      <ConfirmDialog
+        open={confirmDelete !== null}
+        destructive
+        title="Delete this suspect?"
+        description={
+          confirmDelete
+            ? `${confirmDelete.fullName} will be removed from your list. This cannot be undone.`
+            : undefined
+        }
+        confirmLabel="Delete suspect"
+        pending={deleting}
+        error={deleteError}
+        onConfirm={confirmDeleteSuspect}
+        onClose={() => {
+          if (deleting) return;
+          setConfirmDelete(null);
+          setDeleteError(null);
+        }}
       />
     </div>
   );
