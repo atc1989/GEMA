@@ -4,7 +4,7 @@
  * guild API and normalises the account it returns.
  */
 
-const DEFAULT_LOGIN_ENDPOINT = "https://onegrindersguild.ph/api/v1/auth/login.php";
+const DEFAULT_LOGIN_ENDPOINT = "https://gentrep-academy.com/api/v1/auth/login.php";
 const EXTERNAL_EMAIL_DOMAIN = "onegrindersguild.local";
 
 function loginEndpoint() {
@@ -116,6 +116,16 @@ export function looksLikeKeyRejection(message: string | undefined | null) {
   );
 }
 
+/**
+ * The guild answers 403 for a deactivated member as well as for a rejected
+ * key. A message that names the key always wins: "API key is inactive" is
+ * about us, not the member.
+ */
+export function looksLikeInactiveAccount(message: string | undefined | null) {
+  if (!message || looksLikeKeyRejection(message)) return false;
+  return /\baccount\b.*\b(not (currently )?active|inactive|deactivated)\b/i.test(message);
+}
+
 function normalizeStatus(status: string) {
   return status.trim().toUpperCase();
 }
@@ -123,7 +133,7 @@ function normalizeStatus(status: string) {
 export function profilePhotoUrl(path: string | null) {
   if (!path) return null;
   if (/^https?:\/\//i.test(path)) return path;
-  return new URL(path, "https://onegrindersguild.ph").toString();
+  return new URL(path, "https://gentrep-academy.com").toString();
 }
 
 export function externalTimestamp(value: string | null) {
@@ -202,6 +212,9 @@ export async function verifyExternalCredentials(username: string, password: stri
   }
 
   if (response.status === 401 || response.status === 403) {
+    if (looksLikeInactiveAccount(data?.message)) {
+      throw new ExternalLoginError("This external account is not active.", "credentials");
+    }
     if (response.status === 403 || looksLikeKeyRejection(data?.message)) {
       throw new ExternalLoginError(
         "Login service rejected this app's credentials. Check ONEGRINDERS_API_KEY.",
