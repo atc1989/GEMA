@@ -24,7 +24,7 @@ SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
 # expose this key to browser code.
 ONEGRINDERS_API_KEY=<api-key-with-users.login-scope>
 # Optional override; defaults to the production endpoint from the API guide.
-ONEGRINDERS_LOGIN_URL=https://onegrindersguild.ph/api/v1/auth/login.php
+ONEGRINDERS_LOGIN_URL=https://gentrep-academy.com/api/v1/auth/login.php
 ```
 
 Apply these SQL files once (after `schema.sql`), in the Supabase SQL editor:

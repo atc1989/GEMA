@@ -75,8 +75,8 @@ guild, and only the message tells them apart. A `credentials` verdict revokes
 that member's mirrored password, so misreading one for the other would lock
 members out a login at a time.
 
-Two guards: a 403, or a 401 whose message points at the key, is raised as
-`authorization` and falls back to the mirrored password instead of blaming the
+Two guards: a 403 (unless its message says the member's account is inactive), or
+a 401 whose message points at the key, is raised as `authorization` and falls back to the mirrored password instead of blaming the
 member; and revocation runs only on a confirmed `credentials` verdict. To
 suspend revocation entirely for the duration of a rotation, set
 `ONE_ACCOUNT_KEEP_MIRROR_ON_REVOKE=1`.

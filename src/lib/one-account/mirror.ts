@@ -26,9 +26,9 @@ export function mirrorManifest(files: Record<string, string>) {
 }
 
 export const MIRROR = {
-  version: "8b3c4bda01da0b0f",
+  version: "d3a8b15ab41b81ab",
   files: {
-    "README.md": "7eddaec5df26a4a9d2de6a04c02682839944d973d5e238390fcfeb09074ec06b",
+    "README.md": "6b566ef9a6eba577366a3b02b48a0b7223960ff3066bbd17abe044c3072fa746",
     "client.ts": "1449527d672008c6e90769c532d07c64d42d2efc2c588ffd2139d23df6726f50",
     "cookie-domain.test.ts": "a117f9197289a21f0dfc59eba66643fa6632b62ecf8c9ca0e7bbaa48ce020cb7",
     "cookie-domain.ts": "4666acc34d9b0c0436fa615ae172b5c5fa51e1f2753d6dcaf5a5cfc0bdb401a1",
@@ -37,7 +37,7 @@ export const MIRROR = {
     "index.ts": "cd9b59437e59b719e5729ff858579b76b231f7e475f80f143ab5ed0e4d574f8e",
     "login-engine.ts": "3043fb0030d2a21cbfe4d36d3af0c1e7bea0e3603b2d58ae3e84b77db548b86b",
     "mirror.test.ts": "bc896c1bad858de96cddc4ed4807eb0955ef66ba3ea9d8037033afb2b182e204",
-    "onegrinders.ts": "24d009f0ad5493e62204d54e5f047dc36ca633c7a99698eeb40cb9bde5a92881",
+    "onegrinders.ts": "8798027c6d7a6f6693f4020af1ba36937f3ed798221f105f0c52428f545ef6f2",
     "person-admin.ts": "264bfbae2ac0198814d9cb61254816484e84f7f98b69c00812333bb35c31f924",
     "person.test.ts": "bf62ace95802825f1c7946e0e415c79cf0a79bccb0d894f63d443fff1942cedc",
     "person.ts": "6809e6fa5d7204595059111d2d38a7d178b868c8e434ed00223f21875e68aa59",
@@ -45,7 +45,7 @@ export const MIRROR = {
     "rebuild-mirror.mjs": "fa65e230152ec822bfd8cbd2a91c4afde4cfe7d94aa8564cf472663df850de6c",
     "resolve.test.ts": "f9419d7111afab00a83d7198db42cafa96d4c66779ccab46198355b93e714641",
     "resolve.ts": "86703997e67e853dee623430e039a4fdd3ff9dd9c8e36bfcc37ce50a2ab376d0",
-    "support.test.ts": "4e27e506c59edea07da16a7e90edf5f72771161a762882714ebe00317599c2a5",
+    "support.test.ts": "1bf16c3b2074b7da693fbbf24f43a078bbafdf58e89fcfa80f10bfd3342ef2c6",
     "support.ts": "9aba9f6f982cadb6853dfcc2ff347211542d60fec1bd4889ee7819fe59e9e64a",
   } as Record<string, string>,
 };

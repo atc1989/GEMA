@@ -8,6 +8,9 @@ import {
   normalizeIdentifier,
 } from "./support.ts";
 import {
+  ExternalLoginError,
+  looksLikeInactiveAccount,
+  verifyExternalCredentials,
   externalEmailForUsername,
   looksLikeKeyRejection,
   externalFullName,
@@ -77,7 +80,7 @@ test("relative avatar paths resolve against the guild host", () => {
   assert.equal(profilePhotoUrl(null), null);
   assert.equal(
     profilePhotoUrl("/uploads/a.jpg"),
-    "https://onegrindersguild.ph/uploads/a.jpg",
+    "https://gentrep-academy.com/uploads/a.jpg",
   );
   assert.equal(profilePhotoUrl("https://cdn.example/a.jpg"), "https://cdn.example/a.jpg");
 });
@@ -118,4 +121,35 @@ test("Next's own control flow is not swallowed as an error", () => {
   assert.equal(isFrameworkControlFlow(new Error("permission denied")), false);
   assert.equal(isFrameworkControlFlow(null), false);
   assert.equal(isFrameworkControlFlow("boom"), false);
+});
+
+test("a 403 for an inactive member is not read as a rejected API key", async (t) => {
+  const key = process.env.ONEGRINDERS_API_KEY;
+  process.env.ONEGRINDERS_API_KEY = "test-key";
+  t.after(() => {
+    if (key === undefined) delete process.env.ONEGRINDERS_API_KEY;
+    else process.env.ONEGRINDERS_API_KEY = key;
+  });
+
+  const verdict = async (message: string) => {
+    t.mock.method(globalThis, "fetch", async () =>
+      Response.json({ ok: false, message, data: [] }, { status: 403 }),
+    );
+    try {
+      await verifyExternalCredentials("member", "password");
+    } catch (error) {
+      assert.ok(error instanceof ExternalLoginError);
+      return [error.kind, error.message];
+    }
+    assert.fail("expected a rejection");
+  };
+
+  // The guild's own wording, 2026-12-22.
+  assert.deepEqual(await verdict("This account is not currently active."), [
+    "credentials",
+    "This external account is not active.",
+  ]);
+  assert.equal((await verdict("Forbidden"))[0], "authorization");
+  assert.equal((await verdict("API key for this account is inactive."))[0], "authorization");
+  assert.equal(looksLikeInactiveAccount(undefined), false);
 });
