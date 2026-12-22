@@ -4,11 +4,11 @@
  * guild API and normalises the account it returns.
  */
 
-const DEFAULT_LOGIN_ENDPOINT = "https://onegrindersguild.ph/api/v1/auth/login.php";
+const DEFAULT_LOGIN_ENDPOINT = "https://gentrep-academy.com/api/v1/auth/login.php";
 const EXTERNAL_EMAIL_DOMAIN = "onegrindersguild.local";
 
 function loginEndpoint() {
-  return process.env.ONEGRINDERS_LOGIN_URL ?? DEFAULT_LOGIN_ENDPOINT;
+  return process.env.ONEGRINDERS_LOGIN_URL?.trim() || DEFAULT_LOGIN_ENDPOINT;
 }
 
 type ExternalLoginUser = {
